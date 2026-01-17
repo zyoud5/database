@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Products</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/manager.css') }}">
+    <style>
+        /* Simple tab styling for the filter */
+        .admin-filters { margin-bottom: 1.5rem; }
+        .admin-filters a {
+            padding: 0.75rem 1.5rem;
+            text-decoration: none;
+            color: #374151;
+            border-bottom: 3px solid transparent;
+        }
+        .admin-filters a.active {
+            color: #4ecdc4;
+            border-bottom-color: #4ecdc4;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="manager-body">
+    <header class="header manager-header">
+         <nav class="nav-container">
+            <a href="{{ url_for('manager_dashboard') }}" class="logo">Manager Panel</a>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">View Public Site</a>
+        </nav>
+    </header>
+    <main class="manager-main">
+        <div class="admin-table-container">
+            <div class="admin-header">
+                <h1>Product Inventory</h1>
+                <a href="{{ url_for('add_product') }}" class="btn btn-primary">Add New Product</a>
+            </div>
+
+            <!-- Status Filter Tabs -->
+            <div class="admin-filters">
+                <a href="{{ url_for('manage_products', status='active') }}" class="{{ 'active' if current_status == 'active' else '' }}">Active Products</a>
+                <a href="{{ url_for('manage_products', status='archived') }}" class="{{ 'active' if current_status == 'archived' else '' }}">Archived Products</a>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}{% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}{% endif %}
+            {% endwith %}
+            <table class="admin-table">
+                <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>{{ product.product_id }}</td>
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.type_name }}</td>
+                        <td>${{ "%.2f"|format(product.price) }}</td>
+                        <td>{{ product.stock }}</td>
+                        <td><span class="status-{{ product.status }}">{{ product.status|capitalize }}</span></td>
+                        <td class="actions">
+                            <a href="{{ url_for('edit_product', product_id=product.product_id) }}" class="btn btn-secondary">Edit</a>
+                            
+                            <!-- Conditional Archive/Reactivate Button -->
+                            {% if product.status == 'active' %}
+                            <form action="{{ url_for('archive_product', product_id=product.product_id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to archive this product?');">
+                                <button type="submit" class="btn-delete">Archive</button>
+                            </form>
+                            {% else %}
+                             <form action="{{ url_for('reactivate_product', product_id=product.product_id) }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn btn-primary">Reactivate</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

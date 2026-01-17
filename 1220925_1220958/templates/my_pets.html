@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Pets</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        .header { background-color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000; }
+        .main-container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 20px;
+        }
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 1rem;
+        }
+        .header-flex h1 {
+            color: #1f2937;
+            font-weight: 800;
+            font-size: 2.25rem;
+            margin: 0;
+        }
+        .btn-add {
+            background-color: #4f46e5;
+            color: #fff;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .btn-add:hover { background-color: #4338ca; }
+        .pet-card {
+            background: #fff;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border: 1px solid #e5e7eb;
+        }
+        .pet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .pet-header h2 { margin: 0; font-size: 1.75rem; color: #111827; }
+        .pet-header h2 small { font-size: 1rem; color: #6b7280; font-weight: 400; }
+        .actions { display: flex; gap: 10px; }
+        .btn-edit, .btn-delete { color: #fff; padding: 8px 12px; text-decoration: none; border-radius: 6px; font-size: 0.9rem; font-weight: 600; border: none; cursor: pointer; transition: background-color .3s; }
+        .btn-edit { background-color: #3b82f6; }
+        .btn-delete { background-color: #ef4444; }
+        .history-section h4 { margin-top: 0; font-size: 1.1rem; font-weight: 600; color: #374151; margin-bottom: 1rem; }
+        .history-table { width: 100%; border-collapse: collapse; }
+        .history-table th, .history-table td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e7eb; font-size: 0.875rem; }
+        .history-table th { background-color: #f9fafb; color: #6b7280; }
+        .history-table tr:last-child td { border-bottom: none; }
+        .no-history { color: #6b7280; }
+        .btn-service { display: inline-block; margin-top: 1.5rem; background-color: #10b981; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 8px; font-weight: 600; transition: background-color .3s; }
+        .btn-service:hover { background-color: #059669; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo">
+                <i class="fas fa-paw logo-icon"></i>
+                <span>Furriends</span>
+            </a>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="{{ url_for('pets') }}" class="nav-link">Pets</a></li>
+                <li class="nav-item"><a href="{{ url_for('my_pets') }}" class="nav-link active">My Pets</a></li>
+                <li class="nav-item"><a href="{{ url_for('my_bookings') }}" class="nav-link">My Bookings</a></li>
+                <li class="nav-item"><a href="{{ url_for('products') }}" class="nav-link">Products</a></li>
+                <li class="nav-item"><a href="{{ url_for('services') }}" class="nav-link">Services</a></li>
+                <li class="nav-item"><a href="{{ url_for('about_us') }}" class="nav-link">About Us</a></li>
+            </ul>
+             <div class="auth-buttons">
+                <a href="{{ url_for('logout') }}" class="btn btn-logout">Logout</a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="main-container">
+        <div class="header-flex">
+            <h1>My Pets</h1>
+            <a href="{{ url_for('add_customer_pet') }}" class="btn-add">+ Add Another Pet</a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        {% for pet in pets %}
+        <div class="pet-card">
+            <div class="pet-header">
+                <h2>
+                    {{ pet.name }}
+                    <small>
+                        ({% if pet.age is not none %}{{ pet.age }} years old, {% endif %}{{ pet.gender }})
+                    </small>
+                </h2>
+                <div class="actions">
+                    <a href="{{ url_for('edit_customer_pet', pet_id=pet.pet_id) }}" class="btn-edit">Edit</a>
+                    <form method="POST" action="{{ url_for('delete_customer_pet', pet_id=pet.pet_id) }}" onsubmit="return confirm('Are you sure you want to remove this pet?');" style="margin:0;">
+                        <button type="submit" class="btn-delete">Delete</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="history-section">
+                <h4>Vaccination History</h4>
+                {% if pet.vaccination_history %}
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Vaccine</th>
+                                <th>Date Given</th>
+                                <th>Next Dose Due</th>
+                                <th>Administered by Dr.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in pet.vaccination_history %}
+                            <tr>
+                                <td>{{ record.vaccine_name }}</td>
+                                <td>{{ record.vaccination_date.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    {% if record.next_vaccination_date %}
+                                        {{ record.next_vaccination_date.strftime('%Y-%m-%d') }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>{{ record.vet_name or 'N/A' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="no-history">No vaccination history on file for this pet.</p>
+                {% endif %}
+            </div>
+            <a href="{{ url_for('services') }}" class="btn-service">Book a Service for {{ pet.name }}</a>
+        </div>
+        {% else %}
+            <p>You have no pets registered. <a href="{{ url_for('add_customer_pet') }}" style="color: #4f46e5;">Register your first pet!</a></p>
+        {% endfor %}
+    </div>
+</body>
+</html>

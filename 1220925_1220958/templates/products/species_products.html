@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Title is now dynamic -->
+    <title>{{ species_name or 'Cat' }} Products - Furriends</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/catproduct.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="bg-animation"></div>
+
+    <!-- Standard Site Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo"><i class="fas fa-paw logo-icon"></i><span>Furriends</span></a>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="{{ url_for('pets') }}" class="nav-link">Pets</a></li>
+                <li class="nav-item"><a href="{{ url_for('products') }}" class="nav-link active">Products</a></li>
+            </ul>
+            <div class="auth-buttons">
+                {% if session.get('user_id') %}
+                <div class="user-profile">
+                    <div class="user-avatar">{{ session.get('name', 'U')[0].upper() }}</div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="btn btn-logout"><i
+                        class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-login"><i class="fas fa-user"></i><span>Login</span></a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main class="species-product-main">
+        <div class="species-product-container">
+            <!-- Hero Header for the page -->
+            <header class="species-hero-header"
+                style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=2043&auto=format&fit=crop');">
+                <!-- Title is now dynamic -->
+                <h1>Everything for Your {{ species_name or 'Cat' }}</h1>
+            </header>
+
+            {% set icon_map = {
+            'Food': 'fa-utensils',
+            'Toys': 'fa-baseball-ball',
+            'Health & Wellness': 'fa-heartbeat',
+            'Beds & Furniture': 'fa-couch'
+            } %}
+
+            <!-- Loop through each product type and its products -->
+            {% for type_name, products_in_type in products_by_type.items() %}
+            <section class="product-type-row">
+                <div class="product-type-info">
+                    <i class="fas {{ icon_map.get(type_name, 'fa-box') }} type-icon"></i>
+                    <h2>{{ type_name }}</h2>
+                </div>
+
+                <div class="product-slider-container">
+                    <div class="product-slider">
+                        {% for product in products_in_type %}
+                        <div class="slider-product-card">
+                            <div class="slider-product-image-container">
+                                <img src="{{ product.image_url or 'https://placehold.co/400x300/a7d8de/333333?text=Photo' }}"
+                                    alt="{{ product.name }}" class="slider-product-image">
+                            </div>
+                            <div class="slider-product-content">
+                                <h4 class="slider-product-name">{{ product.name }}</h4>
+                                <div class="slider-product-footer">
+                                    <span class="slider-product-price">${{ "%.2f"|format(product.price) }}</span>
+                              
+                                    <!-- ** STOCK-AWARE BUTTON LOGIC FOR SLIDER CARD ** -->
+                                    {% if product.stock > 0 %}
+                                        <form action="{{ url_for('add_to_cart', product_id=product.product_id) }}" method="POST">
+                                            <button type="submit" class="slider-add-to-cart-btn">
+                                                <i class="fas fa-shopping-cart"></i>
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <button type="button" class="slider-add-to-cart-btn" disabled style="background-color: #9ca3af; cursor: not-allowed;">
+                                            Out of Stock
+                                        </button>
+                                    {% endif %}
+
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="show-all-link">
+                    <a href="#">Show All</a>
+                </div>
+            </section>
+            {% else %}
+            <!-- Show a message if no products were found for this species at all -->
+            <p style="text-align: center; font-size: 1.2rem; padding: 2rem;">No products found for this category yet.
+                Check back soon!</p>
+            {% endfor %}
+        </div>
+    </main>
+
+</body>
+
+</html>

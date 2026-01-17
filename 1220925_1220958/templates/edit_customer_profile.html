@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Your Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(120deg, #89f7fe 0%, #66a6ff 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem;
+        }
+        /* Using .form-container to make styles more specific */
+        .form-container {
+            background: #ffffff;
+            padding: 2.5rem 3rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+        .form-container h2 { color: #1f2937; margin-bottom: 0.5rem; font-size: 2rem; font-weight: 700; }
+        .form-container p { color: #6b7280; margin-bottom: 2.5rem; font-size: 1rem; }
+        .form-container form { text-align: left; }
+        .form-container label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151; /* FIX: Darker label color */
+            font-size: 0.9rem;
+        }
+        .form-container input[type="text"],
+        .form-container input[type="date"],
+        .form-container textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            margin-bottom: 1.5rem;
+            box-sizing: border-box;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background-color: #f9fafb;
+            color: #111827; /* FIX: Dark text color for typing */
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-container input:focus,
+        .form-container textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+        .form-container .form-row { display: flex; gap: 1.5rem; }
+        .form-container .form-group { flex: 1; }
+        .form-container .btn-update {
+            background-color: #4f46e5;
+            color: #fff;
+            font-weight: 600;
+            border: none;
+            padding: 1rem;
+            width: 100%;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            margin-top: 1rem;
+            transition: background-color 0.2s;
+        }
+        .form-container .btn-update:hover {
+            background-color: #4338ca;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Edit Your Profile</h2>
+        <p>Keep your contact information up to date.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('edit_customer_profile') }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="first_name">First Name</label>
+                    <input type="text" name="first_name" id="first_name" value="{{ customer.first_name or '' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="last_name">Last Name</label>
+                    <input type="text" name="last_name" id="last_name" value="{{ customer.last_name or '' }}" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="phone_number">Phone Number</label>
+                <input type="text" name="phone_number" id="phone_number" value="{{ customer.phone_number or '' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="address">Address</label>
+                <textarea name="address" id="address" rows="3">{{ customer.address or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="date_of_birth">Date of Birth</label>
+                <input type="date" name="date_of_birth" id="date_of_birth" value="{{ customer.date_of_birth or '' }}">
+            </div>
+
+            <button type="submit" class="btn-update">Save Changes</button>
+        </form>
+    </div>
+</body>
+</html>

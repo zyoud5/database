@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Veterinarian Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color: #f4f7f6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"; margin: 0; }
+        .dashboard-container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+        .header-flex h1 { color: #1f2937; font-size: 2.25rem; font-weight: 800; margin-bottom: 1.5rem; }
+
+        .stats-grid {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap; /* Allows stats to wrap on smaller screens */
+        }
+
+        .stat-card { background: #fff; border: 1px solid #e5e7eb; color: #374151; padding: 1.5rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); flex: 1 0 200px; /* Minimum width for each stat card */ }
+        .stat-card h3 { font-size: 0.875rem; margin: 0 0 0.5rem 0; text-transform: uppercase; color: #6b7280; font-weight: 600; }
+        .stat-card .value { font-size: 2rem; font-weight: 800; color: #111827; }
+
+        .dashboard-section, .charts-container { background-color: #fff; padding: 2rem; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 1.5rem; }
+        .dashboard-section h2, .charts-container h2 { margin-top: 0; font-size: 1.25rem; font-weight: 700; color: #111827; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.75rem; margin-bottom: 1rem;}
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e5e7eb; vertical-align: middle; font-size: 0.875rem; }
+        th { color: #6b7280; font-weight: 600; }
+        td { color: #374151; }
+        tr:last-child td { border-bottom: none; }
+
+        .actions-cell { display: flex; gap: 0.5rem; }
+        .btn-action { border: none; padding: 6px 10px; border-radius: 6px; font-weight: 600; font-size: 0.75rem; cursor: pointer; transition: opacity 0.2s; }
+        .btn-complete { background-color: #10b981; color: white; }
+        .btn-cancel { background-color: #ef4444; color: white; }
+
+        .charts-grid-bottom {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        /* Responsive adjustments for charts */
+        @media (max-width: 768px) {
+            .charts-grid-bottom { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo"><i class="fas fa-paw logo-icon"></i><span>Furriends</span></a>
+            <div class="auth-buttons"><a href="{{ url_for('logout') }}" class="btn btn-logout">Logout</a></div>
+        </nav>
+    </header>
+
+    <div class="dashboard-container">
+        <div class="header-flex">
+            <h1>Veterinarian Dashboard</h1>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Your Total Appointments</h3>
+                <p class="value">{{ total_appointments }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Pets Adopted (Store)</h3>
+                <p class="value">{{ total_adoptions }}</p>
+            </div>
+        </div>
+
+        <div class="dashboard-section">
+            <h2>Upcoming Appointments</h2>
+            {% if upcoming_appointments %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Pet</th>
+                        <th>Service</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in upcoming_appointments %}
+                    <tr>
+                        <td>{{ appt.appointment_date.strftime('%b %d, %Y @ %I:%M %p') }}</td>
+                        <td>{{ appt.pet_name }}</td>
+                        <td>{{ appt.service_name }}</td>
+                        <td class="actions-cell">
+                            <form action="{{ url_for('update_appointment_status', appointment_id=appt.appointment_id) }}" method="POST" style="margin:0;">
+                                <input type="hidden" name="status" value="completed">
+                                <button type="submit" class="btn-action btn-complete">Complete</button>
+                            </form>
+                            <form action="{{ url_for('update_appointment_status', appointment_id=appt.appointment_id) }}" method="POST" style="margin:0;">
+                                <input type="hidden" name="status" value="canceled">
+                                <button type="submit" class="btn-action btn-cancel">Cancel</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>You have no upcoming appointments.</p>
+            {% endif %}
+        </div>
+
+        <div class="dashboard-section">
+            <h2>Adoption History (Store-Wide)</h2>
+            {% if all_adoptions %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Pet Name</th>
+                        <th>New Owner</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for adoption in all_adoptions %}
+                    <tr>
+                        <td>{{ adoption.adoption_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ adoption.pet_name }}</td>
+                        <td>{{ adoption.customer_name }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No adoption history found.</p>
+            {% endif %}
+        </div>
+
+        <div class="charts-container">
+            <h2>Analytics</h2>
+            <div class="charts-grid-bottom">
+                <div class="chart-container">
+                    <h3>Your Services Breakdown</h3>
+                    <canvas id="vetServiceChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>All Services (Store-Wide)</h3>
+                    <canvas id="storeServiceChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Vet-Specific Services Pie Chart
+            const vetServicesCtx = document.getElementById('vetServiceChart').getContext('2d');
+            new Chart(vetServicesCtx, {
+                type: 'pie',
+                data: {
+                    labels: {{ vet_service_chart_labels | tojson }},
+                    datasets: [{
+                        label: 'Your Services',
+                        data: {{ vet_service_chart_data | tojson }},
+                        backgroundColor: ['#84fab0', '#8fd3f4', '#a18cd1', '#fbc2eb', '#fccb90', '#fde4a8'],
+                        hoverOffset: 4
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            // Store-Wide Services Doughnut Chart
+            const storeServicesCtx = document.getElementById('storeServiceChart').getContext('2d');
+            new Chart(storeServicesCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: {{ store_service_chart_labels | tojson }},
+                    datasets: [{
+                        label: 'Number of Services',
+                        data: {{ store_service_chart_data | tojson }},
+                        backgroundColor: ['#667eea', '#764ba2', '#2dd4bf', '#f59e0b', '#ef4444', '#3b82f6'],
+                        hoverOffset: 4
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom' } } }
+            });
+        });
+    </script>
+</body>
+</html>

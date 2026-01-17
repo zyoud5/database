@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Checkout - Furriends</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .header {
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .checkout-panel {
+            width: 100%;
+            max-width: 900px;
+            background-color: #fff;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+        .summary-section {
+            background-color: #f9fafb;
+            padding: 2.5rem;
+            border-right: 1px solid #e5e7eb;
+        }
+        .summary-section h3 {
+            font-size: 1.25rem;
+            color: #1f2937;
+            margin: 0 0 1.5rem 0;
+            font-weight: 600;
+        }
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.9rem;
+            color: #4b5563;
+        }
+        .summary-line span:last-child {
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .summary-line.total {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #111827;
+            border-top: 2px solid #d1d5db;
+            border-bottom: none;
+        }
+        .payment-section {
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .payment-section h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 0 0 0.5rem 0;
+        }
+        .payment-section p {
+            font-size: 0.9rem;
+            color: #6b7280;
+            line-height: 1.5;
+            margin-bottom: 2rem;
+        }
+        .btn-checkout {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background-color: #4f46e5;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .btn-checkout:hover {
+            background-color: #4338ca;
+        }
+        .flash { padding: 1rem; margin-bottom: 1rem; border-radius: 8px; border: 1px solid transparent; }
+        .flash-danger { background-color: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+        @media (max-width: 768px) {
+            .checkout-panel { grid-template-columns: 1fr; }
+            .summary-section { border-right: none; border-bottom: 1px solid #e5e7eb; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo"><i class="fas fa-paw logo-icon"></i><span>Furriends</span></a>
+        </nav>
+    </header>
+    <main class="main-content">
+        <div class="checkout-panel">
+            <div class="summary-section">
+                <h3>Booking Summary</h3>
+                <div class="summary-line">
+                    <span>Service:</span>
+                    <span>{{ service.name }}</span>
+                </div>
+                <div class="summary-line">
+                    <span>For Pet:</span>
+                    <span>{{ pet.name }}</span>
+                </div>
+                <div class="summary-line">
+                    <span>Date & Time:</span>
+                    <span>{{ booking_details.formatted_datetime }}</span>
+                </div>
+                <div class="summary-line total">
+                    <span>Total to Pay</span>
+                    <span>${{ "%.2f"|format(service.base_price) }}</span>
+                </div>
+            </div>
+            <div class="payment-section">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endwith %}
+                <h3>Confirm & Pay</h3>
+                <p>This is a simulated payment process to finalize your appointment. No real card is required.</p>
+                <form action="{{ url_for('service_checkout') }}" method="POST">
+                    <button type="submit" class="btn-checkout">Pay and Confirm</button>
+                </form>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

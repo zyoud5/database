@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - Furriends Pet Store</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/products.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="bg-animation"></div>
+
+    <!-- Standard Site Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo"><i class="fas fa-paw logo-icon"></i><span>Furriends</span></a>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="{{ url_for('pets') }}" class="nav-link">Pets</a></li>
+                <li class="nav-item"><a href="{{ url_for('products') }}" class="nav-link active">Products</a></li>
+            </ul>
+            <div class="auth-buttons">
+                {% if session.get('user_id') %}
+                <a href="{{ url_for('view_cart') }}" class="btn cart-btn">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Cart</span>
+                </a>
+                <div class="user-profile">
+                    <div class="user-avatar">{{ session.get('name', 'U')[0].upper() }}</div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="btn btn-logout"><i
+                        class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-login"><i class="fas fa-user"></i><span>Login</span></a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main class="products-main-content">
+        <div class="products-container">
+            <!-- Top Controls Area -->
+            <div class="top-controls-header">
+                <!-- Horizontal Species Filter -->
+                <div class="species-filter-bar">
+                    <h3>Shop by Pet:</h3>
+                    <a href="{{ url_for('products', sort_by=current_sort) }}" class="species-card-horizontal active">
+                        All Pets
+                    </a>
+
+                    {% set image_map = {
+                    'Dog': 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=80&w=2069&auto=format&fit=crop',
+                    'Cat':
+                    'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=2043&auto=format&fit=crop',
+                    'Bird': 'https://images.unsplash.com/photo-1552728089-57bdde30beb3?q=80&w=1925&auto=format&fit=crop'
+                    } %}
+
+                    {% for species in species_list %}
+                    {% if species.name != 'Rabbit' %}
+                    <!-- FIXED: This now points to the new dynamic 'species_products' route -->
+                    <a href="{{ url_for('species_products', species_name=species.name.lower()) }}"
+                        class="species-card-horizontal">
+                        <img src="{{ image_map.get(species.name, 'https://placehold.co/40x40/a7d8de/333333?text=' + species.name[0]) }}"
+                            alt="{{ species.name }}">
+                        <span>{{ species.name }}s</span>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+
+                <!-- Sort By Dropdown -->
+                <div class="sort-controls">
+                    <div class="sort-dropdown">
+                        <button class="sort-button">Sort By <i class="fas fa-chevron-down"></i></button>
+                        <ul class="sort-menu">
+                            <li><a href="{{ url_for('products', sort_by='newest') }}"
+                                    class="{{ 'active' if current_sort == 'newest' else '' }}">Newest</a></li>
+                            <li><a href="{{ url_for('products', sort_by='oldest') }}"
+                                    class="{{ 'active' if current_sort == 'oldest' else '' }}">Oldest</a></li>
+                            <li><a href="{{ url_for('products', sort_by='price_desc') }}"
+                                    class="{{ 'active' if current_sort == 'price_desc' else '' }}">Price: High to
+                                    Low</a></li>
+                            <li><a href="{{ url_for('products', sort_by='price_asc') }}"
+                                    class="{{ 'active' if current_sort == 'price_asc' else '' }}">Price: Low to High</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <section class="product-grid">
+                {% for product in products %}
+                <div class="product-card">
+                    <div class="product-image-container">
+                        <img src="{{ product.image_url or 'https://placehold.co/600x400/a7d8de/333333?text=Photo+Coming' }}"
+                            alt="Image of {{ product.name }}" class="product-image">
+                    </div>
+                    <div class="product-content">
+                        <h4 class="product-name">{{ product.name }}</h4>
+                        <p class="product-desc">{{ product.description or 'No description available.' }}</p>
+                        <div class="product-footer">
+                            <span class="product-price">${{ "%.2f"|format(product.price) }}</span>
+
+                            <!-- ** THIS IS THE STOCK-AWARE BUTTON LOGIC ** -->
+
+                            {% if product.stock > 0 %}
+                            <!-- If product is in stock, show the normal 'Add to Cart' form -->
+                            <form action="{{ url_for('add_to_cart', product_id=product.product_id) }}" method="POST">
+                                <button type="submit" class="add-to-cart-btn">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </button>
+                            </form>
+                            {% else %}
+                            <!-- Otherwise, show a disabled 'Out of Stock' button -->
+                            <button type="button" class="add-to-cart-btn" disabled
+                                style="background-color: #9ca3af; cursor: not-allowed;">
+                                Out of Stock
+                            </button>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <p style="grid-column: 1 / -1; text-align: center; font-size: 1.2rem;">No products found.</p>
+                {% endfor %}
+            </section>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/dropdown.js') }}"></script>
+
+</body>
+
+</html>

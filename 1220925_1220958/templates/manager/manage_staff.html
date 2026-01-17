@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Staff</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/manager.css') }}">
+     <style>
+        .admin-filters { margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .admin-filters .tabs { flex-shrink: 0; }
+        .admin-filters .tabs a { padding: 0.75rem 1.5rem; text-decoration: none; color: #374151; border-bottom: 3px solid transparent; }
+        .admin-filters .tabs a.active { color: #4ecdc4; border-bottom-color: #4ecdc4; font-weight: 600; }
+        .filter-form { display: flex; gap: 1rem; align-items: center; }
+    </style>
+</head>
+<body class="manager-body">
+    <header class="header manager-header">
+         <nav class="nav-container">
+            <a href="{{ url_for('manager_dashboard') }}" class="logo">Manager Panel</a>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">View Public Site</a>
+        </nav>
+    </header>
+    <main class="manager-main">
+        <div class="admin-table-container">
+            <div class="admin-header">
+                <h1>Staff Roster</h1>
+            </div>
+
+            <!-- Filters, Search, and Sort Controls -->
+            <div class="admin-filters">
+                <div class="tabs">
+                    <a href="{{ url_for('manage_staff', status='active', q=search_query, sort_by=current_sort, position=current_position) }}" class="{{ 'active' if current_status == 'active' else '' }}">Active Staff</a>
+                    <a href="{{ url_for('manage_staff', status='inactive', q=search_query, sort_by=current_sort, position=current_position) }}" class="{{ 'active' if current_status == 'inactive' else '' }}">Inactive Staff</a>
+                </div>
+                <form class="filter-form" method="GET">
+                    <input type="hidden" name="status" value="{{ current_status }}">
+                    <input type="search" name="q" class="form-control" placeholder="Search by name..." value="{{ search_query or '' }}">
+                    
+                    <select name="position" class="form-control">
+                        <option value="all">All Positions</option>
+                        {% for position in positions %}
+                        <option value="{{ position }}" {% if current_position == position %}selected{% endif %}>{{ position }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <select name="sort_by" class="form-control">
+                        <option value="name_asc" {% if current_sort == 'name_asc' %}selected{% endif %}>Name (A-Z)</option>
+                        <option value="name_desc" {% if current_sort == 'name_desc' %}selected{% endif %}>Name (Z-A)</option>
+                        <option value="salary_desc" {% if current_sort == 'salary_desc' %}selected{% endif %}>Salary (High-Low)</option>
+                        <option value="salary_asc" {% if current_sort == 'salary_asc' %}selected{% endif %}>Salary (Low-High)</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </form>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}{% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}{% endif %}
+            {% endwith %}
+            <table class="admin-table">
+                <thead><tr><th>ID</th><th>Name</th><th>Position</th><th>Salary</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                    {% for staff in staff_list %}
+                    <tr>
+                        <td>{{ staff.staff_id }}</td>
+                        <td>{{ staff.first_name }} {{ staff.last_name }}</td>
+                        <td>{{ staff.position }}</td>
+                        <td>${{ "%.2f"|format(staff.salary) if staff.salary else 'N/A' }}</td>
+                        <td>{{ staff.status|capitalize }}</td>
+                        <td class="actions">
+                            <a href="{{ url_for('edit_staff', staff_id=staff.staff_id) }}" class="btn btn-secondary">Edit</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" style="text-align:center;">No staff members found matching the current filters.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Book a Pet Service</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="{{ url_for('static', filename='js/services.js') }}" defer></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f9fafb; }
+        .header { background-color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000; }
+        .page-container { max-width: 1200px; margin: 2rem auto; padding: 2rem; }
+        .page-header { text-align: center; margin-bottom: 2rem; }
+        .page-header h1 { font-size: 2.5rem; color: #1f2937; }
+        .services-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .service-card { background: white; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: center; display: flex; flex-direction: column; transition: transform 0.3s, box-shadow 0.3s; overflow: hidden; }
+        .service-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .service-card img { width: 100%; height: 200px; object-fit: cover; }
+        .service-content { padding: 1.5rem; flex-grow: 1; display: flex; flex-direction: column; }
+        .service-content h2 { font-size: 1.25rem; font-weight: 600; margin: 0 0 0.5rem 0; }
+        .service-description { flex-grow: 1; color: #4b5563; margin-bottom: 1rem; }
+        .service-footer { border-top: 1px solid #e5e7eb; padding-top: 1.5rem; margin-top: auto; }
+        .service-footer p { margin: 0; font-weight: 600; }
+        .book-btn { background-color: #4f46e5; color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: background-color 0.3s; }
+        .book-btn:hover { background-color: #4338ca; }
+        .booking-section { display: none; margin-top: 40px; background: white; padding: 2.5rem; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); max-width: 600px; margin-left: auto; margin-right: auto; text-align: left; }
+        .view-only-notice { background-color: #eff6ff; color: #1d4ed8; padding: 1rem; border-radius: 8px; margin-bottom: 2rem; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo">
+                <i class="fas fa-paw logo-icon"></i>
+                <span>Furriends</span>
+            </a>
+            {% if session.get('role') == 'vet' %}
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="{{ url_for('vet_dashboard') }}" class="nav-link">Dashboard</a></li>
+                <li class="nav-item"><a href="{{ url_for('services') }}" class="nav-link active">View Services</a></li>
+            </ul>
+            {% else %}
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="{{ url_for('pets') }}" class="nav-link">Pets</a></li>
+                <li class="nav-item"><a href="{{ url_for('my_pets') }}" class="nav-link">My Pets</a></li>
+                <li class="nav-item"><a href="{{ url_for('my_bookings') }}" class="nav-link">My Bookings</a></li>
+                <li class="nav-item"><a href="{{ url_for('products') }}" class="nav-link">Products</a></li>
+                <li class="nav-item"><a href="{{ url_for('services') }}" class="nav-link active">Services</a></li>
+                <li class="nav-item"><a href="{{ url_for('about_us') }}" class="nav-link">About Us</a></li>
+            </ul>
+            {% endif %}
+            <div class="auth-buttons">
+                 <a href="{{ url_for('logout') }}" class="btn btn-logout">Logout</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="page-container">
+            <div class="page-header">
+                <h1>Our Services</h1>
+                 {% if session.get('role') == 'vet' %}
+                    <p class="view-only-notice">You are viewing services as a vet. Booking is available for customer accounts.</p>
+                {% endif %}
+            </div>
+
+            <div class="services-container">
+                {% for service in services %}
+                    {% set image_path = '' %}
+                    {% if service.service_id == 1 %}{% set image_path = url_for('static', filename='img/exam.jpg') %}
+                    {% elif service.service_id == 3 %}{% set image_path = url_for('static', filename='img/grooming.jpg') %}
+                    {% elif service.service_id == 2 %}{% set image_path = url_for('static', filename='img/spay_neuter.jpg') %}
+                    {% endif %}
+
+                    <div class="service-card" {% if session.get('role') == 'customer' %}onclick="showBookingForm('{{ service.service_id }}', '{{ service.name }}', '{{ service.base_price }}')"{% endif %}>
+                        <img src="{{ image_path or url_for('static', filename='img/default_service.jpg') }}" alt="{{ service.name }}">
+                        <div class="service-content">
+                             <h2>{{ service.name }}</h2>
+                            <p class="service-description">{{ service.description }}</p>
+                            <div class="service-footer">
+                                <p><b>Price:</b> ${{ service.base_price }}</p>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if session.get('role') == 'customer' %}
+            <div id="booking-section" class="booking-section">
+                <h2 id="service-title">Book a Service</h2>
+                <form id="serviceBookingForm" action="{{ url_for('book_service') }}" method="POST">
+                    <input type="hidden" name="service_id" id="service_id">
+                    <h3>Select Your Pet</h3>
+                    {% if user_pets %}
+                        <div class="form-group">
+                            <label for="pet_id">Choose your pet:</label>
+                            <select name="pet_id" id="pet_id" required>
+                                {% for pet in user_pets %}
+                                <option value="{{ pet.pet_id }}">{{ pet.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <a href="{{ url_for('add_customer_pet') }}" class="register-pet-link">+ Register Another Pet</a>
+                        </div>
+                        <hr>
+                        <h3>Appointment Time</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="appointment_date">Date:</label>
+                                <input type="date" name="appointment_date" id="appointment_date" required min="{{ today_date }}">
+                            </div>
+                            <div class="form-group">
+                                <label for="appointment_time">Time:</label>
+                                <select name="appointment_time" id="appointment_time" required></select>
+                            </div>
+                        </div>
+                        <button type="submit" class="book-btn" style="margin-top: 20px;">Go to Checkout</button>
+                    {% else %}
+                        <p style="text-align: center;">You must register a pet before booking a service.</p>
+                        <a href="{{ url_for('add_customer_pet') }}" class="book-btn" style="text-decoration: none; display: block; text-align: center;">Register a Pet</a>
+                    {% endif %}
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>

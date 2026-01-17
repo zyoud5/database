@@ -1,0 +1,56 @@
+/* Stylesheet for the Shopping Cart page */
+.cart-main-content {
+    padding-top: 100px;
+    background-color: #f9fafb;
+    min-height: 100vh;
+}
+.cart-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 2rem;
+}
+.cart-container h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+.cart-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+}
+.cart-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+.cart-item-card {
+    display: flex;
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+    gap: 1.5rem;
+}
+.cart-item-image {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+.cart-item-details { flex-grow: 1; }
+.item-name { font-size: 1.2rem; font-weight: 600; color: #1f2937; text-decoration: none; }
+.item-price { font-size: 1rem; color: #6b7280; margin: 0.5rem 0; }
+.item-quantity-form { display: flex; align-items: center; gap: 0.5rem; }
+.item-quantity-input { width: 60px; padding: 0.5rem; border-radius: 6px; border: 1px solid #d1d5db; text-align: center; }
+.btn-update { padding: 0.5rem 1rem; border-radius: 6px; border: none; background-color: #e5e7eb; cursor: pointer; }
+.cart-item-actions { text-align: right; }
+.item-subtotal { font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem; }
+.btn-remove { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.9rem; }
+.cart-summary { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.07); align-self: start; }
+.cart-summary h3 { font-size: 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 1rem; }
+.summary-line { display: flex; justify-content: space-between; margin-bottom: 1rem; }
+.summary-line.total { font-size: 1.2rem; font-weight: 700; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #e5e7eb; }
+.btn-checkout { display: block; width: 100%; text-align: center; padding: 1rem; margin-top: 1.5rem; }
+.empty-cart-message { text-align: center; padding: 4rem; background: #fff; border-radius: 12px; }

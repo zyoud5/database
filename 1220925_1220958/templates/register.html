@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Furriends</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="bg-animation"></div>
+
+    <header class="header">
+        <nav class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo">
+                <i class="fas fa-paw logo-icon"></i>
+                <!-- Consistent branding -->
+                <span>Furriends</span>
+            </a>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="{{ url_for('login') }}" class="nav-link">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <section class="hero">
+            <div class="hero-content form-page-content">
+                <h2 class="hero-title">Create Your Account</h2>
+                <p class="hero-subtitle">Join Furriends and explore the world of pets!</p>
+
+                <!-- Flash Messages for success/error alerts -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('register') }}" class="form-container">
+                    <!-- Common fields for all roles -->
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" name="username" id="username" placeholder="Choose a unique username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" name="email" id="email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" name="password" id="password" placeholder="Create a strong password" required>
+                    </div>
+
+                    <!-- Role Selection -->
+                    <div class="form-group">
+                        <label>Select Your Role</label>
+                        <div class="role-selection" id="roleSelectionContainer">
+                            <label class="role-option">
+                                <input type="radio" name="role" value="customer" required>
+                                <span>Customer</span>
+                            </label>
+                            <label class="role-option">
+                                <input type="radio" name="role" value="manager">
+                                <span>Manager</span>
+                            </label>
+                            <label class="role-option">
+                                <input type="radio" name="role" value="vet">
+                                <span>Vet</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Customer Specific Fields -->
+                    <div id="customer-fields" class="role-fields">
+                        <div class="form-group">
+                            <label for="first_name_customer">First Name</label>
+                            <input type="text" name="first_name_customer" class="required-field" placeholder="Your first name">
+                        </div>
+                        <div class="form-group">
+                            <label for="last_name_customer">Last Name</label>
+                            <input type="text" name="last_name_customer" class="required-field" placeholder="Your last name">
+                        </div>
+                        <div class="form-group">
+                            <label for="address_customer">Address (Optional)</label>
+                            <input type="text" name="address_customer" placeholder="Your full address">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone_customer">Phone Number (Optional)</label>
+                            <input type="tel" name="phone_customer" placeholder="e.g., +1234567890">
+                        </div>
+                        <div class="form-group">
+                            <label for="dob_customer">Date of Birth (Optional)</label>
+                            <input type="date" name="dob_customer">
+                        </div>
+                    </div>
+
+                    <!-- Manager Specific Fields -->
+                    <div id="manager-fields" class="role-fields">
+                         <div class="form-group">
+                            <label for="first_name_manager">First Name</label>
+                            <input type="text" name="first_name_manager" class="required-field" placeholder="Manager's first name">
+                        </div>
+                        <div class="form-group">
+                            <label for="last_name_manager">Last Name</label>
+                            <input type="text" name="last_name_manager" class="required-field" placeholder="Manager's last name">
+                        </div>
+                    </div>
+
+                    <!-- Vet Specific Fields -->
+                    <div id="vet-fields" class="role-fields">
+                        <div class="form-group">
+                            <label for="first_name_vet">First Name</label>
+                            <input type="text" name="first_name_vet" class="required-field" placeholder="Vet's first name">
+                        </div>
+                        <div class="form-group">
+                            <label for="last_name_vet">Last Name</label>
+                            <input type="text" name="last_name_vet" class="required-field" placeholder="Vet's last name">
+                        </div>
+                        <div class="form-group">
+                            <label for="license_number_vet">License Number</label>
+                            <input type="text" name="license_number_vet" class="required-field" placeholder="Veterinary license number">
+                        </div>
+                        <div class="form-group">
+                            <label for="license_expiry_vet">License Expiry Date (Optional)</label>
+                            <input type="date" name="license_expiry_vet">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-hero">Register</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Link to the new register.js for dynamic form behavior -->
+    <script src="{{ url_for('static', filename='js/register.js') }}"></script>
+</body>
+</html>

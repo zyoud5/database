@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Shopping Cart - Furriends</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cart.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <!-- Standard Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo"><i class="fas fa-paw logo-icon"></i><span>Furriends</span></a>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="{{ url_for('pets') }}" class="nav-link">Pets</a></li>
+                <li class="nav-item"><a href="{{ url_for('products') }}" class="nav-link">Products</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="cart-main-content">
+        <div class="cart-container">
+            <h1>Your Shopping Cart</h1>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% if cart_items %}
+            <div class="cart-layout">
+                <div class="cart-items-list">
+                    {% for item in cart_items %}
+                    <div class="cart-item-card">
+                        <img src="{{ item.image_url or 'https://placehold.co/150x150' }}" alt="{{ item.name }}" class="cart-item-image">
+                        <div class="cart-item-details">
+                            <a href="#" class="item-name">{{ item.name }}</a>
+                            <div class="item-price">${{ "%.2f"|format(item.price) }}</div>
+                            <!-- Update Quantity Form -->
+                            <form action="{{ url_for('update_cart_item', cart_item_id=item.cart_item_id) }}" method="POST" class="item-quantity-form">
+                                <label for="quantity-{{ item.cart_item_id }}">Qty:</label>
+                                <input type="number" name="quantity" id="quantity-{{ item.cart_item_id }}" value="{{ item.quantity }}" min="1" class="item-quantity-input">
+                                <button type="submit" class="btn-update">Update</button>
+                            </form>
+                        </div>
+                        <div class="cart-item-actions">
+                            <div class="item-subtotal">${{ "%.2f"|format(item.price * item.quantity) }}</div>
+                            <!-- Remove Item Form -->
+                            <form action="{{ url_for('remove_from_cart', cart_item_id=item.cart_item_id) }}" method="POST">
+                                <button type="submit" class="btn-remove"><i class="fas fa-trash-alt"></i> Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="cart-summary">
+                    <h3>Order Summary</h3>
+                    <div class="summary-line">
+                        <span>Subtotal</span>
+                        <span>${{ "%.2f"|format(total) }}</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Shipping</span>
+                        <span>FREE</span>
+                    </div>
+                    <div class="summary-line total">
+                        <span>Total</span>
+                        <span>${{ "%.2f"|format(total) }}</span>
+                    </div>
+                    <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-checkout">Proceed to Checkout</a>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-cart-message">
+                <p>Your cart is empty.</p>
+                <a href="{{ url_for('products') }}" class="btn btn-primary">Continue Shopping</a>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>

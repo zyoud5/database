@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Staff</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/manager.css') }}">
+</head>
+<body class="manager-body">
+    <header class="header manager-header">
+        <nav class="nav-container">
+            <a href="{{ url_for('manager_dashboard') }}" class="logo">Manager Panel</a>
+            <a href="{{ url_for('manage_staff') }}" class="btn btn-secondary">Back to Staff List</a>
+        </nav>
+    </header>
+    <main class="manager-main">
+        <div class="admin-table-container form-container-admin">
+            <h1>Edit Staff: {{ staff.first_name }} {{ staff.last_name }}</h1>
+            <form method="POST">
+                <div class="form-group">
+                    <label>Position</label>
+                    <input type="text" class="form-control" value="{{ staff.position }}" disabled>
+                </div>
+                 <div class="form-row">
+                    <div class="form-group">
+                        <label for="salary">Salary ($)</label>
+                        <input type="number" step="0.01" name="salary" class="form-control" value="{{ staff.salary or '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="hire_date">Hire Date</label>
+                        <input type="date" name="hire_date" class="form-control" value="{{ staff.hire_date or '' }}">
+                    </div>
+                </div>
+                <!-- ** NEW STATUS DROPDOWN ** -->
+                <div class="form-group">
+                    <label for="status">Employment Status</label>
+                    <select name="status" class="form-control">
+                        <option value="active" {% if staff.status == 'active' %}selected{% endif %}>Active</option>
+                        <option value="inactive" {% if staff.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Update Details</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

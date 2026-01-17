@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adopt {{ pet.name }} - Furriends</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body{font-family:Arial,sans-serif;background-color:#f9fafb}.header{background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.1)}.main-content{max-width:1100px;margin:2rem auto;padding:0 1rem}.checkout-container{display:grid;grid-template-columns:2fr 1fr;gap:2rem}.checkout-form,.checkout-summary{background:#fff;padding:2rem;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.08)}.checkout-form h3{font-size:1.5rem;margin-bottom:1.5rem;color:#1f2937}.form-group{margin-bottom:1.5rem}.form-group label{display:block;font-weight:600;margin-bottom:.5rem;color:#374151}.form-control{width:100%;padding:.75rem 1rem;border:1px solid #d1d5db;border-radius:8px;font-size:1rem;transition:border-color .2s,box-shadow .2s}.form-control:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.25)}.form-row{display:flex;gap:1rem}.pet-summary-card{text-align:center;margin-bottom:1.5rem}.pet-summary-image{width:120px;height:120px;border-radius:50%;object-fit:cover;margin:0 auto 1rem;border:4px solid #e5e7eb}.pet-summary-card h3{font-size:1.75rem;margin:0;color:#1f2937}.summary-line{display:flex;justify-content:space-between;font-size:1rem;margin-bottom:.5rem;color:#4b5563}.summary-line.total{font-size:1.25rem;font-weight:700;margin-top:1rem;padding-top:1rem;border-top:1px solid #e5e7eb;color:#111827}.btn-checkout{width:100%;padding:1rem;font-size:1.1rem;font-weight:700;margin-top:1.5rem;background:#3b82f6;color:#fff;border:none;border-radius:8px;cursor:pointer;transition:background .3s}.btn-checkout:hover{background:#2563eb}.fake-payment-notice{font-size:.8rem;color:#6b7280;text-align:center;margin-top:1rem}.flash{padding:1rem;margin-bottom:1rem;border-radius:8px;border:1px solid transparent}.flash-success{background-color:#d1fae5;color:#065f46;border-color:#6ee7b7}.flash-danger{background-color:#fee2e2;color:#991b1b;border-color:#fca5a5}.flash-warning{background-color:#fef3c7;color:#92400e;border-color:#fcd34d}
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo"><i class="fas fa-paw logo-icon"></i><span>Furriends</span></a>
+        </nav>
+    </header>
+    <main class="main-content">
+        <div class="checkout-container">
+            <div class="checkout-form">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endwith %}
+
+                <form action="{{ url_for('adoption_checkout', store_pet_id=pet.store_pet_id) }}" method="POST">
+                    <h3>Billing & Payment</h3>
+                    <div class="form-group">
+                        <label for="billing_address">Billing Address</label>
+                        <textarea name="billing_address" id="billing_address" rows="3" class="form-control" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="paymentMethodSelect">Payment Method</label>
+                        <select name="payment_method" id="paymentMethodSelect" class="form-control" required>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="PayPal">PayPal</option>
+                        </select>
+                    </div>
+                    <div id="creditCardFields">
+                        <div class="form-group">
+                            <label for="cardholder_name">Cardholder Name</label>
+                            <input type="text" name="cardholder_name" class="form-control" pattern="[A-Za-z ]+" title="Please enter letters and spaces only.">
+                        </div>
+                        <div class="form-group">
+                            <label for="card_number">Card Number</label>
+                            <input type="text" name="card_number" class="form-control" placeholder="•••• •••• •••• ••••" pattern="\d{15,19}" title="Enter a valid 15-19 digit card number.">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="expiry_date">Expiry Date</label>
+                                <input type="text" name="expiry_date" class="form-control" placeholder="MM / YY" pattern="(0[1-9]|1[0-2])\s?\/\s?\d{2}" title="Enter date in MM / YY format.">
+                            </div>
+                            <div class="form-group">
+                                <label for="cvv">CVV</label>
+                                <input type="text" name="cvv" class="form-control" placeholder="•••" pattern="\d{3,4}" title="Enter the 3 or 4 digit CVV.">
+                            </div>
+                        </div>
+                    </div>
+                    <p class="fake-payment-notice">This is a simulated transaction to finalize the adoption.</p>
+                    <button type="submit" class="btn btn-checkout">Complete Adoption</button>
+                </form>
+            </div>
+            <div class="checkout-summary">
+                <div class="pet-summary-card">
+                    <img src="{{ pet.image_url or 'https://placehold.co/150x150' }}" alt="{{ pet.name }}" class="pet-summary-image">
+                    <h3>{{ pet.name }}</h3>
+                </div>
+                <div class="summary-line total">
+                    <span>Adoption Fee</span>
+                    <span>${{ "%.2f"|format(pet.adoption_fee) }}</span>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const paymentMethodSelect = document.getElementById('paymentMethodSelect');
+            const creditCardFields = document.getElementById('creditCardFields');
+            const cardInputs = creditCardFields.querySelectorAll('input');
+            function toggleFields() {
+                const isCreditCard = paymentMethodSelect.value === 'Credit Card';
+                creditCardFields.style.display = isCreditCard ? 'block' : 'none';
+                cardInputs.forEach(input => input.required = isCreditCard);
+            }
+            toggleFields();
+            paymentMethodSelect.addEventListener('change', toggleFields);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Furriends</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f3f4f6; display: flex; flex-direction: column; min-height: 100vh; }
+        .header { background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .main-content { flex-grow: 1; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+        .checkout-panel { width: 100%; max-width: 1000px; background-color: #fff; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; }
+        .summary-section { background-color: #f9fafb; padding: 2.5rem; border-right: 1px solid #e5e7eb; }
+        .summary-section h3 { font-size: 1.5rem; color: #1f2937; margin: 0 0 1.5rem 0; font-weight: 600; }
+        .summary-line { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #e5e7eb; font-size: 0.9rem; color: #4b5563; }
+        .summary-line span:last-child { font-weight: 600; color: #1f2937; }
+        .summary-line.total { font-size: 1.25rem; font-weight: 700; margin-top: 1rem; padding-top: 1rem; border-top: 2px solid #d1d5db; color: #111827; }
+        .payment-section { padding: 2.5rem; }
+        .payment-section h3 { font-size: 1.25rem; font-weight: 600; color: #1f2937; margin-bottom: 1.5rem; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; font-weight: 500; margin-bottom: .5rem; color: #374151; font-size: 0.875rem; }
+        .form-control { width: 100%; padding: .75rem 1rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; transition: border-color .2s, box-shadow .2s; }
+        .form-row { display: flex; gap: 1rem; }
+        .btn-checkout { width: 100%; padding: 1rem; font-size: 1.1rem; font-weight: 600; background-color: #4f46e5; color: #fff; border: none; border-radius: 8px; cursor: pointer; margin-top: 1rem; transition: background-color .3s; }
+        .btn-checkout:hover { background-color: #4338ca; }
+        @media (max-width: 820px) { .checkout-panel { grid-template-columns: 1fr; } .summary-section { border-right: none; border-bottom: 1px solid #e5e7eb; } }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo"><i class="fas fa-paw logo-icon"></i><span>Furriends</span></a>
+        </nav>
+    </header>
+    <main class="main-content">
+        <div class="checkout-panel">
+            <div class="summary-section">
+                <h3>Your Order</h3>
+                {% for item in cart_items %}
+                <div class="summary-line">
+                    <span>{{ item.quantity }} x {{ item.name }}</span>
+                    <span>${{ "%.2f"|format(item.price * item.quantity) }}</span>
+                </div>
+                {% endfor %}
+                <div class="summary-line total">
+                    <span>Total to Pay</span>
+                    <span>${{ "%.2f"|format(total) }}</span>
+                </div>
+            </div>
+            <div class="payment-section">
+                <form action="{{ url_for('checkout') }}" method="POST">
+                    <h3>Shipping Information</h3>
+                    <div class="form-group">
+                        <label for="address">Full Address</label>
+                        <textarea name="address" id="address" rows="3" class="form-control" required></textarea>
+                    </div>
+
+                    <h3>Payment Method</h3>
+                    <div class="form-group">
+                        <select name="payment_method" id="paymentMethodSelect" class="form-control" required>
+                            <option value="Cash">Cash on Delivery</option>
+                            <option value="PayPal">PayPal</option>
+                            <option value="Credit Card">Credit Card</option>
+                        </select>
+                    </div>
+
+                    <div id="creditCardFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="cardholder_name">Cardholder Name</label>
+                            <input type="text" name="cardholder_name" class="form-control" pattern="[A-Za-z ]+" title="Please enter letters and spaces only.">
+                        </div>
+                        <div class="form-group">
+                            <label for="card_number">Card Number</label>
+                            <input type="text" name="card_number" class="form-control" placeholder="•••• •••• •••• ••••" pattern="\d{15,19}" title="Enter a valid 15-19 digit card number.">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="expiry_date">Expiry Date</label>
+                                <input type="text" name="expiry_date" class="form-control" placeholder="MM / YY" pattern="(0[1-9]|1[0-2])\s?\/\s?\d{2}" title="Enter date in MM / YY format.">
+                            </div>
+                            <div class="form-group">
+                                <label for="cvv">CVV</label>
+                                <input type="text" name="cvv" class="form-control" placeholder="•••" pattern="\d{3,4}" title="Enter the 3 or 4 digit CVV.">
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-checkout">Place Order</button>
+                </form>
+            </div>
+        </div>
+    </main>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const paymentMethodSelect = document.getElementById('paymentMethodSelect');
+            const creditCardFields = document.getElementById('creditCardFields');
+            const cardInputs = creditCardFields.querySelectorAll('input');
+            function toggleCreditCardFields() {
+                const isCreditCard = paymentMethodSelect.value === 'Credit Card';
+                creditCardFields.style.display = isCreditCard ? 'block' : 'none';
+                cardInputs.forEach(input => input.required = isCreditCard);
+            }
+            toggleCreditCardFields();
+            paymentMethodSelect.addEventListener('change', toggleCreditCardFields);
+        });
+    </script>
+</body>
+</html>

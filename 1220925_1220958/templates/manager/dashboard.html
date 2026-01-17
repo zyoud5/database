@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Manager Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/manager.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="manager-body">
+    <header class="header manager-header">
+        <nav class="nav-container">
+            <a href="{{ url_for('manager_dashboard') }}" class="logo">Manager Panel</a>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">View Public Site</a>
+        </nav>
+    </header>
+    <main class="manager-main">
+        <h1>Welcome, {{ session.get('name', 'Manager') }}</h1>
+        <div class="dashboard-grid">
+            <a href="{{ url_for('manage_products') }}" class="dashboard-card">
+                <div class="icon"><i class="fas fa-box-open"></i></div>
+                <h3>Manage Products</h3>
+                <p>Add, edit, or delete store products.</p>
+            </a>
+            <!-- Inside templates/manager/dashboard.html -->
+            <a href="{{ url_for('manage_pets') }}" class="dashboard-card"> <!-- This href is now active -->
+                <div class="icon"><i class="fas fa-paw"></i></div>
+                <h3>Manage Pets</h3>
+                <p>Add, edit, or update adoptable pets.</p>
+            </a>
+            <a href="{{ url_for('sales_report') }}" class="dashboard-card"> <!-- This href is now active -->
+                <div class="icon"><i class="fas fa-chart-line"></i></div>
+                <h3>Sales Report</h3>
+                <p>get the sales!!!</p>
+            </a>
+             <a href="{{ url_for('manage_staff') }}" class="dashboard-card"> <!-- This href is now active -->
+                <div class="icon"><i class="fas fa-user-tie"></i></div>
+                <h3>Staff Managing</h3>
+                <p>All about your staff!!!!</p>
+            </a>
+        </div>
+    </main>
+</body>
+
+</html>

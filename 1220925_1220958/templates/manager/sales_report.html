@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Financial Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/manager.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body.manager-body {
+            background-color: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        .header.manager-header {
+            background-color: #1f2937;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .manager-header .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 65px;
+            padding: 0 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .manager-header .logo {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.25rem;
+            text-decoration: none;
+        }
+
+        main.manager-main {
+            padding: 0;
+        }
+
+        .report-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .report-header h1 {
+            color: #111827;
+            font-weight: 800;
+            font-size: 2.25rem;
+            margin: 0;
+        }
+
+        .date-filter-form {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background-color: #fff;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .summary-card .value {
+            font-size: 2.5rem;
+            font-weight: 800;
+        }
+
+        .summary-card .label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .revenue .value {
+            color: #16a34a;
+        }
+
+        .cost .value {
+            color: #dc2626;
+        }
+
+        .profit .value {
+            color: #2563eb;
+        }
+
+        .report-section {
+            margin-bottom: 2.5rem;
+            background: #fff;
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .report-section h2 {
+            font-size: 1.5rem;
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #1f2937;
+        }
+
+        .section-summary {
+            background-color: #f9fafb;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        .income {
+            color: #16a34a;
+            font-weight: 600;
+        }
+
+        .details-table h4 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: #374151;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.875rem;
+        }
+
+        .admin-table th {
+            background-color: #f9fafb;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .admin-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 1050;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-content.wide {
+            max-width: 900px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 1rem;
+        }
+
+        .close-modal {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #000;
+            opacity: .5;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .table-body-truncated {
+            max-height: 230px;
+            overflow: hidden;
+            position: relative;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .table-body-truncated::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 1));
+            pointer-events: none;
+        }
+
+        .table-action-footer {
+            text-align: center;
+            padding-top: 1rem;
+        }
+
+        @media (max-width: 992px) {
+            .report-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="manager-body">
+    <header class="header manager-header">
+        <nav class="nav-container">
+            <a href="{{ url_for('manager_dashboard') }}" class="logo">Manager Panel</a>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">View Public Site</a>
+        </nav>
+    </header>
+    <main class="manager-main">
+        <div class="report-container">
+            <div class="report-header">
+                <h1>Financial Dashboard</h1>
+                <form class="date-filter-form" method="GET">
+                    <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
+                    <span>to</span>
+                    <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </form>
+            </div>
+
+            <div class="summary-cards">
+                <div class="summary-card revenue">
+                    <div class="value">${{ "%.2f"|format(total_revenue) }}</div>
+                    <div class="label">Total Revenue</div>
+                </div>
+                <div class="summary-card cost">
+                    <div class="value">${{ "%.2f"|format(total_cost_of_goods + total_salary_cost)
+                        }}</div>
+                    <div class="label">Total Costs</div>
+                </div>
+                <div class="summary-card cost">
+                    <div class="value">${{ "%.2f"|format(total_inventory_cost) }}</div>
+                    <div class="label">Inventory Cost</div>
+                </div>
+                <div class="summary-card cost">
+                    <div class="value">${{ "%.2f"|format(total_salary_cost) }}</div>
+                    <div class="label">Staff Salary Payouts</div>
+                </div>
+                <div class="summary-card profit">
+                    <div class="value">${{ "%.2f"|format(net_profit) }}</div>
+                    <div class="label">Net Profit</div>
+                </div>
+            </div>
+
+            <section class="report-section">
+                <h2><i class="fas fa-box-open"></i> Product Finances</h2>
+                <div class="section-summary">
+                    <div class="summary-line"><span>Product Sales Revenue</span><span class="income">+ ${{
+                            "%.2f"|format(total_order_revenue) }}</span></div>
+                    <div class="summary-line"><span>Cost of Goods Sold (COGS)</span><span class="outcome">- ${{
+                            "%.2f"|format(total_cost_of_goods) }}</span></div>
+                </div>
+                <div class="details-table" id="product-sales-table">
+                    <h4>Revenue: Product Sales ({{ orders|length }})</h4>
+                    <div class="table-body-truncated">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Items</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr>
+                                    <td>#{{ order.order_id }}</td>
+                                    <td>{{ order.order_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ order.customer_name }}</td>
+                                    <td>${{ "%.2f"|format(order.total_amount) }}</td>
+                                    <td><button class="btn btn-secondary details-btn"
+                                            data-order-id="{{ order.order_id }}">View</button></td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" style="text-align:center;">No product sales in this period.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if orders|length > 3 %}
+                    <div class="table-action-footer">
+                        <button class="btn btn-secondary btn-view-all"
+                            data-table-source="#product-sales-table .admin-table"
+                            data-modal-title="All Product Sales">
+                            View All ({{ orders|length }})
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <div class="report-grid">
+                <section class="report-section">
+                    <h2><i class="fas fa-heart"></i> Adoption Finances</h2>
+                    <div class="section-summary">
+                        <div class="summary-line"><span>Adoption Fees</span><span class="income">+ ${{
+                                "%.2f"|format(total_adoption_revenue) }}</span></div>
+                    </div>
+                    <div class="details-table" id="adoptions-table">
+                        <h4>Revenue: Adoptions ({{ adoptions|length }})</h4>
+                        <div class="table-body-truncated">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Customer</th>
+                                        <th>Pet</th>
+                                        <th>Fee</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for ad in adoptions %}
+                                    <tr>
+                                        <td>{{ ad.adoption_date.strftime('%Y-%m-%d') }}</td>
+                                        <td>{{ ad.customer_name}}</td>
+                                        <td>{{ ad.pet_name }}</td>
+                                        <td>${{ "%.2f"|format(ad.adoption_fee) }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="3">No adoptions in this period.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% if adoptions|length > 3 %}
+                        <div class="table-action-footer">
+                            <button class="btn btn-secondary btn-view-all"
+                                data-table-source="#adoptions-table .admin-table"
+                                data-modal-title="All Adoptions">
+                                View All ({{ adoptions|length }})
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section class="report-section">
+                    <h2><i class="fas fa-stethoscope"></i> Service Finances</h2>
+                    <div class="section-summary">
+                        <div class="summary-line"><span>Completed Services</span><span class="income">+ ${{
+                                "%.2f"|format(total_service_revenue) }}</span></div>
+                    </div>
+                    <div class="details-table" id="services-table">
+                        <h4>Revenue: Completed Services ({{ services_completed|length }})</h4>
+                        <div class="table-body-truncated">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Service</th>
+                                        <th>Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for srv in services_completed %}
+                                    <tr>
+                                        <td>{{ srv.appointment_date.strftime('%Y-%m-%d') }}</td>
+                                        <td>{{ srv.service_name }}</td>
+                                        <td>${{ "%.2f"|format(srv.base_price) }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="3">No services completed in this period.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% if services_completed|length > 3 %}
+                        <div class="table-action-footer">
+                            <button class="btn btn-secondary btn-view-all"
+                                data-table-source="#services-table .admin-table"
+                                data-modal-title="All Completed Services">
+                                View All ({{ services_completed|length }})
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section class="report-section">
+                    <h2><i class="fas fa-user-tie"></i> Staff Salary Payouts</h2>
+                    <div class="section-summary">
+                        <div class="summary-line"><span>Total Salaries</span><span class="outcome">- ${{
+                                "%.2f"|format(total_salary_cost) }}</span></div>
+                    </div>
+                    <div class="details-table" id="salary-table">
+                        <h4>Salaries Paid ({{ aggregated_payouts|length }})</h4>
+                        <div class="table-body-truncated">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Position</th>
+                                        <th>Total Salary Paid</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for pay in aggregated_payouts %}
+                                    <tr>
+                                        <td>
+                                            {{ pay.name }}
+                                            {% if pay.payout_count > 1 %}
+                                            <span style="color: #6b7280; font-size: 0.8em;">({{ pay.payout_count
+                                                }}
+                                                payments)</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ pay.position if pay.position else '—' }}</td>
+                                        <td>${{ "%.2f"|format(pay.total_amount) }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="3">No salary payouts in this period.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% if aggregated_payouts|length > 3 %}
+                        <div class="table-action-footer">
+                            <button class="btn btn-secondary btn-view-all"
+                                data-table-source="#salary-table .admin-table"
+                                data-modal-title="All Staff Salary Payouts">
+                                View All ({{ aggregated_payouts|length }})
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section class="report-section">
+                    <h2><i class="fas fa-boxes"></i> Inventory Purchases</h2>
+                    <div class="section-summary">
+                        <div class="summary-line"><span>Total Purchased Product Cost</span><span class="outcome">-
+                                ${{
+                                "%.2f"|format(total_inventory_cost) }}</span></div>
+                    </div>
+                    <div class="details-table" id="inventory-table">
+                        <h4>Purchase Logs ({{ inventory_logs|length }})</h4>
+                        <div class="table-body-truncated">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Product</th>
+                                        <th>Added Qty</th>
+                                        <th>Cost/Item</th>
+                                        <th>Total Cost</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for log in inventory_logs %}
+                                    <tr>
+                                        <td>{{ log.log_date.strftime('%Y-%m-%d') }}</td>
+                                        <td>{{ log.product_name }}</td>
+                                        <td>{{ log.quantity_added }}</td>
+                                        <td>${{ "%.2f"|format(log.cost_per_item) }}</td>
+                                        <td>${{ "%.2f"|format(log.total_cost) }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="5" style="text-align:center;">No inventory purchases in this
+                                            period.
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% if inventory_logs|length > 3 %}
+                        <div class="table-action-footer">
+                            <button class="btn btn-secondary btn-view-all"
+                                data-table-source="#inventory-table .admin-table"
+                                data-modal-title="All Inventory Purchases">
+                                View All ({{ inventory_logs|length }})
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </section>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="orderDetailsModal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Order Details</h3>
+                <button class="close-modal" data-close-modal="orderDetailsModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <table class="admin-table" id="modalDetailsTable">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="reportTableModal" class="modal-backdrop">
+        <div class="modal-content wide">
+            <div class="modal-header">
+                <h3 id="reportModalTitle">Full Report</h3>
+                <button class="close-modal" data-close-modal="reportTableModal">&times;</button>
+            </div>
+            <div class="modal-body" id="reportModalBody">
+                </div>
+        </div>
+    </div>
+
+<script>
+    // --- Generic Modal Closing Logic (Works for ALL modals) ---
+    const allModals = document.querySelectorAll('.modal-backdrop');
+
+    document.querySelectorAll('[data-close-modal]').forEach(button => {
+        button.addEventListener('click', function () {
+            const modalId = this.getAttribute('data-close-modal');
+            document.getElementById(modalId).style.display = 'none';
+        });
+    });
+
+    window.onclick = function (event) {
+        allModals.forEach(modal => {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    }
+
+    // --- Generic Report Table Modal (View All) ---
+    const reportTableModal = document.getElementById('reportTableModal');
+    const reportModalTitle = document.getElementById('reportModalTitle');
+    const reportModalBody = document.getElementById('reportModalBody');
+
+    document.querySelectorAll('.btn-view-all').forEach(button => {
+        button.addEventListener('click', function () {
+            const tableSourceSelector = this.getAttribute('data-table-source');
+            const modalTitleText = this.getAttribute('data-modal-title');
+            const sourceTable = document.querySelector(tableSourceSelector);
+
+            if (sourceTable) {
+                reportModalTitle.textContent = modalTitleText;
+                reportModalBody.innerHTML = '';
+                reportModalBody.appendChild(sourceTable.cloneNode(true));
+                reportTableModal.style.display = 'flex';
+            }
+        });
+    });
+
+    // --- CORRECTED: Order Details Modal (Using Event Delegation) ---
+    const orderDetailsModal = document.getElementById('orderDetailsModal');
+    const orderDetailsModalTitle = document.getElementById('modalTitle');
+    const orderDetailsTableBody = document.querySelector('#modalDetailsTable tbody');
+
+    document.addEventListener('click', function (event) {
+        
+        // Check if the clicked element is a "View" button
+        if (event.target.matches('.details-btn')) {
+
+            // --- THIS IS THE NEW LINE ---
+            // Close the 'View All' modal before opening the details modal
+            reportTableModal.style.display = 'none';
+
+            const button = event.target;
+            const orderId = button.dataset.orderId;
+            
+            // The rest of your original logic works perfectly here
+            orderDetailsModalTitle.textContent = `Details for Order #${orderId}`;
+            orderDetailsTableBody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Loading...</td></tr>';
+            orderDetailsModal.style.display = 'flex';
+
+            fetch(`/manager/order_details/${orderId}`)
+                .then(response => {
+                    if (!response.ok) { throw new Error('Network response was not ok'); }
+                    return response.json();
+                })
+                .then(data => {
+                    orderDetailsTableBody.innerHTML = '';
+                    if (data && data.length > 0) {
+                        data.forEach(item => {
+                            const row = `<tr><td>${item.name}</td><td>${item.quantity}</td><td>$${item.unit_price}</td></tr>`;
+                            orderDetailsTableBody.innerHTML += row;
+                        });
+                    } else {
+                        orderDetailsTableBody.innerHTML = '<tr><td colspan="3" style="text-align:center;">No items found.</td></tr>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching order details:', error);
+                    orderDetailsTableBody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: red;">Could not load details.</td></tr>';
+                });
+        }
+    });
+</script>
+</body>
+
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Furriends - Your Ultimate Pet Store</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .manager-portal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 2rem auto;
+        }
+        .manager-portal-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            color: white;
+            text-decoration: none;
+            transition: background 0.3s, transform 0.3s;
+            backdrop-filter: blur(10px);
+        }
+        .manager-portal-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px);
+        }
+        .manager-portal-card .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #fff;
+        }
+        .manager-portal-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .edit-profile-btn {
+            margin-left: 15px;
+            font-size: 1rem;
+            color: #d1d5db;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .edit-profile-btn:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div class="bg-animation"></div>
+
+    <div class="floating-element" style="top: 10%; left: 10%; font-size: 2rem;">🐕</div>
+    <div class="floating-element" style="top: 20%; right: 15%; font-size: 1.5rem; animation-delay: -2s;">🐱</div>
+    <div class="floating-element" style="bottom: 20%; left: 20%; font-size: 1.8rem; animation-delay: -4s;">🐰</div>
+    <div class="floating-element" style="bottom: 30%; right: 10%; font-size: 1.2rem; animation-delay: -1s;">🐦</div>
+
+  <header class="header">
+        <nav class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo">
+                <i class="fas fa-paw logo-icon"></i>
+                <span>Furriends</span>
+            </a>
+
+            {% if session.get('role') == 'manager' %}
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="{{ url_for('manage_pets') }}" class="nav-link">Manage Pets</a></li>
+                <li class="nav-item"><a href="{{ url_for('manage_products') }}" class="nav-link">Manage Products</a></li>
+                <li class="nav-item"><a href="{{ url_for('sales_report') }}" class="nav-link">Sales Report</a></li>
+                <li class="nav-item"><a href="{{ url_for('manage_staff') }}" class="nav-link">Manage Staff</a></li>
+            </ul>
+
+            {% elif session.get('role') == 'vet' %}
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="{{ url_for('vet_dashboard') }}" class="nav-link">Dashboard</a></li>
+                <li class="nav-item"><a href="{{ url_for('services') }}" class="nav-link">View Services</a></li>
+            </ul>
+
+            {% else %}
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="{{ url_for('pets') }}" class="nav-link">Pets</a></li>
+                {% if session.get('role') == 'customer' %}
+                <li class="nav-item"><a href="{{ url_for('my_pets') }}" class="nav-link">My Pets</a></li>
+                <li class="nav-item"><a href="{{ url_for('my_bookings') }}" class="nav-link">My Bookings</a></li>
+                {% endif %}
+                <li class="nav-item"><a href="{{ url_for('products') }}" class="nav-link">Products</a></li>
+                <li class="nav-item"><a href="{{ url_for('services') }}" class="nav-link">Services</a></li>
+                <li class="nav-item"><a href="{{ url_for('about_us') }}" class="nav-link">About Us</a></li>
+            </ul>
+            {% endif %}
+
+            <div class="auth-buttons">
+                {% if session.get('user_id') %}
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        {{ session.get('name', 'User')[0].upper() }}
+                    </div>
+                    <div class="user-info">
+                        <div class="user-name">{{ session.get('name', 'User') }}</div>
+                        <div class="user-role">{{ session.get('role')|capitalize }}</div>
+                    </div>
+                    {% if session.get('role') == 'customer' %}
+                        <a href="{{ url_for('edit_customer_profile') }}" class="edit-profile-btn" title="Edit Profile">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                    {% endif %}
+                </div>
+
+                {% if session.get('role') == 'customer' %}
+                <a href="{{ url_for('view_cart') }}" class="btn cart-btn">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Cart</span>
+                </a>
+                {% endif %}
+
+                {% if session.get('role') == 'manager' %}
+                <a href="{{ url_for('manager_dashboard') }}" class="btn">
+                    <i class="fas fa-cogs"></i>
+                    <span>Manager Panel</span>
+                </a>
+                {% endif %}
+
+                {% if session.get('role') == 'vet' %}
+                <a href="{{ url_for('vet_dashboard') }}" class="btn">
+                    <i class="fas fa-stethoscope"></i>
+                    <span>Vet Dashboard</span>
+                </a>
+                {% endif %}
+
+                <a href="{{ url_for('logout') }}" class="btn btn-logout" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-login" id="loginBtn">
+                    <i class="fas fa-user"></i>
+                    <span>Login</span>
+                </a>
+                <a href="{{ url_for('view_cart') }}" class="btn cart-btn">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Cart</span>
+                </a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    {% if session.get('role') == 'manager' %}
+    <main class="main-content">
+        <section class="hero">
+            <div class="hero-content">
+                <h1 class="hero-title">Manager Portal</h1>
+                <p class="hero-subtitle">Welcome back, {{ session.get('name', 'Manager') }}.</p>
+            </div>
+        </section>
+        <div class="manager-portal-grid">
+             <a href="{{ url_for('manage_pets') }}" class="manager-portal-card">
+                <div class="icon"><i class="fas fa-paw"></i></div>
+                <h3>Manage Pets</h3>
+                <p>Add, edit, or update adoptable pets.</p>
+            </a>
+            <a href="{{ url_for('manage_products') }}" class="manager-portal-card">
+                <div class="icon"><i class="fas fa-box-open"></i></div>
+                <h3>Manage Products</h3>
+                <p>Add, edit, or archive store products.</p>
+            </a>
+            <a href="{{ url_for('sales_report') }}" class="manager-portal-card">
+                <div class="icon"><i class="fas fa-chart-line"></i></div>
+                <h3>Financial Report</h3>
+                <p>View sales, adoptions, and service revenue.</p>
+            </a>
+        </div>
+    </main>
+    {% else %}
+    <main class="main-content">
+        <section class="hero">
+            <div class="hero-content">
+                <h1 class="hero-title">Welcome to Furriends</h1>
+                <p class="hero-subtitle">Your one-stop destination for all your pet's needs.</p>
+                <div class="hero-buttons">
+                    <a href="{{ url_for('pets') }}" class="btn-hero btn-primary">
+                        <i class="fas fa-heart"></i> Find Your Pet
+                    </a>
+                    <a href="{{ url_for('products') }}" class="btn-hero btn-secondary">
+                        <i class="fas fa-shopping-bag"></i> Shop Now
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="features-container">
+                <h2 class="features-title">Why Choose Furriends?</h2>
+                <div class="features-grid">
+
+                    <div class="feature-card">
+                        <i class="fas fa-heart feature-icon"></i>
+                        <h3 class="feature-title">Loving Care</h3>
+                        <p class="feature-description">All our pets are raised with love and receive the best veterinary
+                            care to ensure they're healthy and happy.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-award feature-icon"></i>
+                        <h3 class="feature-title">Premium Quality</h3>
+                        <p class="feature-description">We offer only the highest quality pet products from trusted
+                            brands to keep your furry friends safe and satisfied.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-shipping-fast feature-icon"></i>
+                        <h3 class="feature-title">Fast Delivery</h3>
+                        <p class="feature-description">Quick and reliable delivery service ensures your pet supplies
+                            arrive when you need them most.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-user-md feature-icon"></i>
+                        <h3 class="feature-title">Expert Support</h3>
+                        <p class="feature-description">Our team of veterinarians and pet experts are always ready to
+                            help with advice and support.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-shield-alt feature-icon"></i>
+                        <h3 class="feature-title">Health Guarantee</h3>
+                        <p class="feature-description">All pets come with a comprehensive health guarantee and
+                            vaccination records for your peace of mind.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-phone-alt feature-icon"></i>
+                        <h3 class="feature-title">24/7 Support</h3>
+                        <p class="feature-description">Round-the-clock customer service to assist you with any questions
+                            or concerns about your pets.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+</body>
+
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adopt a Furriend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+   
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <!-- Standard Site Header -->
+    <header class="header">
+        <!-- (Header content remains the same) -->
+        <nav class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo"><i class="fas fa-paw logo-icon"></i><span>Furriends</span></a>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="{{ url_for('pets') }}" class="nav-link active">Pets</a></li>
+                <li class="nav-item"><a href="{{ url_for('products') }}" class="nav-link">Products</a></li>
+            </ul>
+            <div class="auth-buttons">
+                {% if session.get('user_id') %}
+                <div class="user-profile"><div class="user-avatar">{{ session.get('name', 'U')[0].upper() }}</div></div>
+                <a href="{{ url_for('logout') }}" class="btn btn-logout"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-login"><i class="fas fa-user"></i><span>Login</span></a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+    
+    <main class="pets-main-content">
+        <!-- Hero Section -->
+        <section class="pets-hero">
+            <h1>Find Your New Best Friend</h1>
+            <p>Use our filters to find the perfect companion for your family.</p>
+        </section>
+
+        <!-- Filter Controls Section -->
+        <section class="filter-container">
+            <div class="filter-controls">
+                <button id="filterButton" class="filter-button">
+                    <i class="fas fa-filter"></i> Filters
+                </button>
+
+                <!-- Filter Dropdown Form -->
+                <div id="filterDropdown" class="filter-dropdown">
+                    <form id="filterForm" method="GET" action="{{ url_for('pets') }}">
+                        <div class="filter-grid">
+                            <!-- Column 1: Species & Gender -->
+                            <div>
+                                <div class="filter-group">
+                                    <h5>Species</h5>
+                                    <div class="multi-select-box">
+                                        {% for species in all_species %}
+                                        <label>
+                                            <input type="checkbox" name="species" value="{{ species.species_id }}" {% if species.species_id|string in s_values.getlist('species') %}checked{% endif %}>
+                                            {{ species.name }}
+                                        </label>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="filter-group">
+                                    <h5>Gender</h5>
+                                    <div class="gender-toggle">
+                                        <label>
+                                            <input type="radio" name="gender" value="male" {% if s_values.gender == 'male' %}checked{% endif %}>
+                                            <span>Male</span>
+                                        </label>
+                                        <label>
+                                            <input type="radio" name="gender" value="female" {% if s_values.gender == 'female' %}checked{% endif %}>
+                                            <span>Female</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Column 2: Breeds -->
+                            <div>
+                                <div class="filter-group">
+                                    <h5>Breed</h5>
+                                    <div class="multi-select-box">
+                                        {% for breed in all_breeds %}
+                                        <label>
+                                            <input type="checkbox" name="breeds" value="{{ breed.breed_id }}" {% if breed.breed_id|string in s_values.getlist('breeds') %}checked{% endif %}>
+                                            {{ breed.name }}
+                                        </label>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Age and Fee Ranges -->
+                        <div class="filter-grid" style="margin-top: 1rem;">
+                            <div class="filter-group">
+                                <h5>Age (years)</h5>
+                                <div class="range-inputs">
+                                    <input type="number" name="min_age" placeholder="Min" min="0" value="{{ s_values.min_age or '' }}">
+                                    <input type="number" name="max_age" placeholder="Max" min="0" value="{{ s_values.max_age or '' }}">
+                                </div>
+                            </div>
+                            <div class="filter-group">
+                                <h5>Adoption Fee ($)</h5>
+                                <div class="range-inputs">
+                                    <input type="number" name="min_fee" placeholder="Min" min="0" step="0.01" value="{{ s_values.min_fee or '' }}">
+                                    <input type="number" name="max_fee" placeholder="Max" min="0" step="0.01" value="{{ s_values.max_fee or '' }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="filter-actions">
+                            <button type="reset" class="btn btn-secondary">Reset</button>
+                            <button type="submit" class="btn btn-primary">Apply Filters</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Pets Grid Section -->
+        <section>
+            <div class="pets-grid-container">
+                {% for pet in pets %}
+                <div class="pet-card">
+                    <div class="pet-card-image-container">
+                        <img src="{{ pet.image_url or 'https://placehold.co/600x400/a7d8de/333333?text=Photo+Coming' }}" alt="A photo of {{ pet.name }}" class="pet-card-image">
+                    </div>
+                    <div class="pet-card-content">
+                        <h4>{{ pet.name }}</h4>
+                        <p class="pet-card-info"><strong>Species:</strong> {{ pet.species_name }}</p>
+                        <p class="pet-card-info"><strong>Breed:</strong> {{ pet.breed_name or 'Mixed Breed' }}</p>
+                        <!-- FIXED: Added Age and Gender back to the card display -->
+                        <p class="pet-card-info"><strong>Age:</strong> {{ pet.age or 'Unknown' }} years</p>
+                        <p class="pet-card-info"><strong>Gender:</strong> {{ pet.gender | capitalize }}</p>
+                        <p class="pet-card-price">Fee: ${{ "%.2f"|format(pet.price) if pet.price else '0.00' }}</p>
+                    </div>
+                    <div class="pet-card-footer">
+                        {% if session.get('role') == 'customer' %}
+                            <a href="{{ url_for('adoption_checkout', store_pet_id=pet.store_pet_id) }}" class="btn btn-primary" style="width: 100%; text-align: center;">
+                                Adopt Now
+                            </a>
+                        {% elif not session.get('user_id') %}
+                            <a href="{{ url_for('login') }}" class="btn btn-secondary">Login to Adopt</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <p class="no-pets-found">No pets match your current filters. Try adjusting them!</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+    
+    <script src="{{ url_for('static', filename='js/filter.js') }}"></script>
+</body>
+</html>
